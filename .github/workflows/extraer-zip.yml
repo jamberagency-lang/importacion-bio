@@ -1,0 +1,24 @@
+name: Extraer web del zip
+on:
+  push:
+    paths: ['*.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extraer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descomprimir zip en la raiz
+        run: |
+          set -e
+          ZIP=$(ls *.zip | head -n1)
+          unzip -o -q "$ZIP" -d /tmp/web
+          cp -r /tmp/web/importacion-bio-landing/. .
+          git rm -q "$ZIP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extraer archivos de la web desde $ZIP"
+          git push
